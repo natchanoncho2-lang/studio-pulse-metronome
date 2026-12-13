@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Pulse — เมโทรนอมซ้อมดนตรี</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --card: #161b26;
+      --card-2: #1e2534;
+      --border: #2c3549;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 60%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 36px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .beat-lights {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+      min-height: 22px;
+    }
+
+    .beat-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      transition: transform 0.06s ease, background 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .beat-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.2);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+    }
+
+    .beat-dot.accent.active {
+      background: var(--warn);
+      border-color: var(--warn);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
+    }
+
+    .bpm-display {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .bpm-input {
+      width: 150px;
+      font-size: 3.3rem;
+      font-weight: 800;
+      text-align: center;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: -2px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 8px;
+      cursor: pointer;
+      margin: 8px 0 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input[type="number"] {
+      font-family: inherit;
+    }
+
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: #263044; }
+    .btn.flex-1 { flex: 1; }
+
+    .play-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: #07111a;
+      background: var(--accent-2);
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+      margin-top: 12px;
+    }
+
+    .play-btn.playing {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    select, .num-input {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      background: var(--card-2);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s linear;
+    }
+
+    .status-line {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">Studio Pulse</div>
+      <div class="badge" id="tempoName">Moderato</div>
+    </div>
+
+    <div class="card">
+      <div class="beat-lights" id="beatLights"></div>
+
+      <div class="bpm-display">
+        <input type="number" id="bpmInput" class="bpm-input" value="120" min="30" max="300" />
+        <div class="bpm-label">BPM (30 – 300)</div>
+      </div>
+
+      <input type="range" id="bpmSlider" min="30" max="300" value="120" />
+
+      <div class="row">
+        <button class="btn flex-1" data-step="-5">-5</button>
+        <button class="btn flex-1" data-step="-1">-1</button>
+        <button class="btn flex-1" data-step="+1">+1</button>
+        <button class="btn flex-1" data-step="+5">+5</button>
+        <button class="btn flex-1" id="tapBtn">Tap</button>
+      </div>
+
+      <button class="play-btn" id="playBtn">เริ่มเล่น (Space)</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">จังหวะและเสียง</div>
+      <div class="grid-2">
+        <div>
+          <label for="timeSig">Time Signature</label>
+          <select id="timeSig">
+            <option value="4" selected>4/4</option>
+            <option value="3">3/4</option>
+            <option value="2">2/4</option>
+            <option value="6">6/8</option>
+            <option value="5">5/4</option>
+          </select>
+        </div>
+        <div>
+          <label for="subdiv">การซอยจังหวะ (Subdivision)</label>
+          <select id="subdiv">
+            <option value="1" selected>โน้ตตัวดำ (1x)</option>
+            <option value="2">เขบ็ต 1 ชั้น (2x)</option>
+            <option value="3">3 พยางค์ (Triplet)</option>
+            <option value="4">เขบ็ต 2 ชั้น (4x)</option>
+          </select>
+        </div>
+        <div>
+          <label for="soundType">โทนเสียง</label>
+          <select id="soundType">
+            <option value="click" selected>คลิกดิจิทัล</option>
+            <option value="wood">ไม้เคาะ (Woodblock)</option>
+            <option value="hat">ไฮแฮท (Hi-Hat)</option>
+            <option value="beep">บี๊บ (Sine)</option>
+          </select>
+        </div>
+        <div>
+          <label for="volumeSlider">ระดับเสียง</label>
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.8" style="margin-top: 12px;" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span>เน้นเสียงจังหวะที่ 1 (Accent)</span>
+        <input type="checkbox" id="accentToggle" checked style="width: 18px; height: 18px; accent-color: var(--accent);" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>ตั้งเวลาหยุดอัตโนมัติ</span>
+        <span id="remainingLabel" style="color: var(--accent); font-size: 0.85rem;">ไม่จำกัด</span>
+      </div>
+
+      <div class="mode-pills">
+        <button class="pill active" data-mode="none">ไม่จำกัด</button>
+        <button class="pill" data-mode="time">นับเวลาถอยหลัง</button>
+        <button class="pill" data-mode="bars">นับจำนวนห้อง</button>
+      </div>
+
+      <div id="timeOptions" class="hidden">
+        <div class="row" style="margin-bottom: 10px;">
+          <button class="btn flex-1 preset-sec" data-sec="60">1 นาที</button>
+          <button class="btn flex-1 preset-sec" data-sec="180">3 นาที</button>
+          <button class="btn flex-1 preset-sec" data-sec="300">5 นาที</button>
+          <button class="btn flex-1 preset-sec" data-sec="600">10 นาที</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="minInput">นาที</label>
+            <input type="number" id="minInput" class="num-input" min="0" max="180" value="1" />
+          </div>
+          <div>
+            <label for="secInput">วินาที</label>
+            <input type="number" id="secInput" class="num-input" min="0" max="59" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div id="barsOptions" class="hidden">
+        <div class="row" style="margin-bottom: 10px;">
+          <button class="btn flex-1 preset-bars" data-bars="8">8 ห้อง</button>
+          <button class="btn flex-1 preset-bars" data-bars="16">16 ห้อง</button>
+          <button class="btn flex-1 preset-bars" data-bars="32">32 ห้อง</button>
+          <button class="btn flex-1 preset-bars" data-bars="64">64 ห้อง</button>
+        </div>
+        <div>
+          <label for="barsInput">จำนวนห้องเพลงที่จะเล่น</label>
+          <input type="number" id="barsInput" class="num-input" min="1" max="999" value="16" />
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="status-line">
+        <span id="barCounter">ห้องที่: 0</span>
+        <span id="stateText">พร้อมใช้งาน</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let isPlaying = false;
+    let bpm = 120;
+    let beatsPerBar = 4;
+    let subdivision = 1;
+    let accentFirst = true;
+    let soundType = "click";
+    let volume = 0.8;
+
+    let timerMode = "none"; // none | time | bars
+    let targetSeconds = 60;
+    let elapsedSeconds = 0;
+    let targetBars = 16;
+    let completedBars = 0;
+
+    let currentSubStep = 0;
+    let nextNoteTime = 0;
+    let schedulerId = null;
+    let clockIntervalId = null;
+    let tapTimes = [];
+
+    const lookaheadMs = 25;
+    const scheduleAheadSec = 0.1;
+
+    const bpmInput = document.getElementById("bpmInput");
+    const bpmSlider = document.getElementById("bpmSlider");
+    const tempoName = document.getElementById("tempoName");
+    const beatLights = document.getElementById("beatLights");
+    const playBtn = document.getElementById("playBtn");
+    const timeSigSelect = document.getElementById("timeSig");
+    const subdivSelect = document.getElementById("subdiv");
+    const soundTypeSelect = document.getElementById("soundType");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const accentToggle = document.getElementById("accentToggle");
+    const progressBar = document.getElementById("progressBar");
+    const remainingLabel = document.getElementById("remainingLabel");
+    const barCounter = document.getElementById("barCounter");
+    const stateText = document.getElementById("stateText");
+    const minInput = document.getElementById("minInput");
+    const secInput = document.getElementById("secInput");
+    const barsInput = document.getElementById("barsInput");
+
+    function getTempoMarking(val) {
+      if (val < 60) return "Largo / Adagio";
+      if (val < 76) return "Adagio";
+      if (val < 108) return "Andante / Moderato";
+      if (val < 120) return "Moderato";
+      if (val < 156) return "Allegro";
+      return "Presto";
+    }
+
+    function setBpm(val) {
+      const clamped = Math.max(30, Math.min(300, Math.round(Number(val) || 120)));
+      bpm = clamped;
+      bpmInput.value = clamped;
+      bpmSlider.value = clamped;
+      tempoName.textContent = getTempoMarking(clamped);
+    }
+
+    function renderBeatDots() {
+      beatLights.innerHTML = "";
+      for (let i = 0; i < beatsPerBar; i++) {
+        const dot = document.createElement("div");
+        dot.className = "beat-dot" + (i === 0 ? " accent" : "");
+        beatLights.appendChild(dot);
+      }
+    }
+
+    function lightBeat(beatIndex) {
+      const dots = beatLights.querySelectorAll(".beat-dot");
+      dots.forEach((d, idx) => d.classList.toggle("active", idx === beatIndex));
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTick(time, isMainBeat, isAccent) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const peak = Math.max(0.001, volume * (isAccent ? 1 : isMainBeat ? 0.68 : 0.36));
+
+      if (soundType === "wood") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isAccent ? 920 : isMainBeat ? 640 : 480, time);
+        osc.frequency.exponentialRampToValueAtTime(180, time + 0.055);
+      } else if (soundType === "hat") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(isAccent ? 3200 : isMainBeat ? 2600 : 2100, time);
+      } else if (soundType === "beep") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(isAccent ? 1046.5 : isMainBeat ? 783.99 : 587.33, time);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isAccent ? 1320 : isMainBeat ? 880 : 620, time);
+      }
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(peak, time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.07);
+    }
+
+    function playFinishChime() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+        gain.gain.linearRampToValueAtTime(0.25, now + idx * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.48);
+      });
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      if (timerMode === "none") {
+        remainingLabel.textContent = "ไม่จำกัด";
+        progressBar.style.width = isPlaying ? "100%" : "0%";
+      } else if (timerMode === "time") {
+        const left = Math.max(0, targetSeconds - elapsedSeconds);
+        remainingLabel.textContent = `เหลือ ${formatTime(left)}`;
+        const pct = targetSeconds > 0 ? Math.min(100, (elapsedSeconds / targetSeconds) * 100) : 0;
+        progressBar.style.width = `${pct}%`;
+      } else if (timerMode === "bars") {
+        remainingLabel.textContent = `${completedBars} / ${targetBars} ห้อง`;
+        const pct = targetBars > 0 ? Math.min(100, (completedBars / targetBars) * 100) : 0;
+        progressBar.style.width = `${pct}%`;
+      }
+      barCounter.textContent = `ห้องที่: ${completedBars}`;
+    }
+
+    function scheduleNote(stepIndex, time) {
+      const stepsPerBar = beatsPerBar * subdivision;
+      const posInBar = stepIndex % stepsPerBar;
+      const beatIndex = Math.floor(posInBar / subdivision);
+      const isMainBeat = posInBar % subdivision === 0;
+      const isAccent = accentFirst && posInBar === 0;
+
+      playTick(time, isMainBeat, isAccent);
+
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (!isPlaying) return;
+        if (isMainBeat) lightBeat(beatIndex);
+        if (posInBar === stepsPerBar - 1) {
+          completedBars += 1;
+          updateTimerUI();
+          if (timerMode === "bars" && completedBars >= targetBars) {
+            stopMetronome("ครบจำนวนห้องแล้ว", true);
+          }
+        }
+      }, delayMs);
+    }
+
+    function scheduler() {
+      const secondsPerSubStep = 60 / bpm / subdivision;
+      while (nextNoteTime < audioCtx.currentTime + scheduleAheadSec) {
+        scheduleNote(currentSubStep, nextNoteTime);
+        nextNoteTime += secondsPerSubStep;
+        currentSubStep += 1;
+      }
+    }
+
+    function startMetronome() {
+      ensureAudio();
+      targetSeconds = Math.max(1, (Number(minInput.value) || 0) * 60 + (Number(secInput.value) || 0));
+      targetBars = Math.max(1, Number(barsInput.value) || 1);
+      elapsedSeconds = 0;
+      completedBars = 0;
+      currentSubStep = 0;
+      isPlaying = true;
+      nextNoteTime = audioCtx.currentTime + 0.04;
+
+      playBtn.textContent = "หยุดเล่น (Space)";
+      playBtn.classList.add("playing");
+      stateText.textContent = "กำลังเล่น...";
+      updateTimerUI();
+
+      schedulerId = setInterval(scheduler, lookaheadMs);
+
+      if (timerMode === "time") {
+        const startTs = performance.now();
+        clockIntervalId = setInterval(() => {
+          if (!isPlaying) return;
+          elapsedSeconds = (performance.now() - startTs) / 1000;
+          updateTimerUI();
+          if (elapsedSeconds >= targetSeconds) {
+            stopMetronome("ครบเวลาแล้ว", true);
+          }
+        }, 100);
+      }
+    }
+
+    function stopMetronome(reason = "หยุดแล้ว", chime = false) {
+      isPlaying = false;
+      clearInterval(schedulerId);
+      clearInterval(clockIntervalId);
+      schedulerId = null;
+      clockIntervalId = null;
+      playBtn.textContent = "เริ่มเล่น (Space)";
+      playBtn.classList.remove("playing");
+      stateText.textContent = reason;
+      lightBeat(-1);
+      if (chime) playFinishChime();
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) stopMetronome("หยุดแล้ว", false);
+      else startMetronome();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        playBtn.click();
+      }
+    });
+
+    bpmSlider.addEventListener("input", (e) => setBpm(e.target.value));
+    bpmInput.addEventListener("change", (e) => setBpm(e.target.value));
+
+    document.querySelectorAll("[data-step]").forEach((btn) => {
+      btn.addEventListener("click", () => setBpm(bpm + Number(btn.dataset.step)));
+    });
+
+    document.getElementById("tapBtn").addEventListener("click", () => {
+      const now = performance.now();
+      tapTimes = tapTimes.filter((t) => now - t < 2500);
+      tapTimes.push(now);
+      if (tapTimes.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < tapTimes.length; i++) {
+          sum += tapTimes[i] - tapTimes[i - 1];
+        }
+        const avgMs = sum / (tapTimes.length - 1);
+        setBpm(60000 / avgMs);
+      }
+    });
+
+    timeSigSelect.addEventListener("change", (e) => {
+      beatsPerBar = Number(e.target.value);
+      currentSubStep = 0;
+      renderBeatDots();
+    });
+
+    subdivSelect.addEventListener("change", (e) => {
+      subdivision = Number(e.target.value);
+      currentSubStep = 0;
+    });
+
+    soundTypeSelect.addEventListener("change", (e) => {
+      soundType = e.target.value;
+    });
+
+    volumeSlider.addEventListener("input", (e) => {
+      volume = Number(e.target.value);
+    });
+
+    accentToggle.addEventListener("change", (e) => {
+      accentFirst = e.target.checked;
+    });
+
+    document.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        timerMode = pill.dataset.mode;
+        document.getElementById("timeOptions").classList.toggle("hidden", timerMode !== "time");
+        document.getElementById("barsOptions").classList.toggle("hidden", timerMode !== "bars");
+        updateTimerUI();
+      });
+    });
+
+    document.querySelectorAll(".preset-sec").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const total = Number(btn.dataset.sec);
+        minInput.value = Math.floor(total / 60);
+        secInput.value = total % 60;
+        targetSeconds = total;
+        elapsedSeconds = 0;
+        updateTimerUI();
+      });
+    });
+
+    document.querySelectorAll(".preset-bars").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const b = Number(btn.dataset.bars);
+        barsInput.value = b;
+        targetBars = b;
+        completedBars = 0;
+        updateTimerUI();
+      });
+    });
+
+    setBpm(120);
+    renderBeatDots();
+    updateTimerUI();
+  </script>
+</body>
+</html>
